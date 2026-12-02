@@ -9,7 +9,8 @@ COPY ./cmd/metro2 ./cmd/metro2
 COPY ./pkg ./pkg
 COPY ./test ./test
 COPY makefile makefile
-RUN make build
+ARG VERSION=dev
+RUN make build VERSION=${VERSION}
 
 FROM registry.access.redhat.com/ubi9/ubi-minimal:9.9-1796160797
 ARG VERSION=unknown

@@ -1,12 +1,14 @@
 PLATFORM=$(shell uname -s | tr '[:upper:]' '[:lower:]')
-VERSION := $(shell grep -Eo '(v[0-9]+[\.][0-9]+[\.][0-9]+(-[a-zA-Z0-9]*)?)' version.go)
+ifndef VERSION
+	VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null || echo dev)
+endif
 
 .PHONY: build docker release
 
 build:
 	go fmt ./...
 	@mkdir -p ./bin/
-	CGO_ENABLED=0 go build -o ./bin/metro2 github.com/moov-io/metro2/cmd/metro2
+	CGO_ENABLED=0 go build -ldflags "-X github.com/moov-io/metro2.Version=$(VERSION)" -o ./bin/metro2 github.com/moov-io/metro2/cmd/metro2
 
 .PHONY: check
 check:
@@ -40,14 +42,14 @@ endif
 
 dist: clean build
 ifeq ($(OS),Windows_NT)
-	CGO_ENABLED=1 GOOS=windows go build -o bin/metro2.exe github.com/moov-io/metro2/cmd/metro2
+	CGO_ENABLED=1 GOOS=windows go build -ldflags "-X github.com/moov-io/metro2.Version=$(VERSION)" -o bin/metro2.exe github.com/moov-io/metro2/cmd/metro2
 else
-	CGO_ENABLED=0 GOOS=$(PLATFORM) go build -o bin/metro2-$(PLATFORM)-amd64 github.com/moov-io/metro2/cmd/metro2
+	CGO_ENABLED=0 GOOS=$(PLATFORM) go build -ldflags "-X github.com/moov-io/metro2.Version=$(VERSION)" -o bin/metro2-$(PLATFORM)-amd64 github.com/moov-io/metro2/cmd/metro2
 endif
 
 docker: clean
 # Docker image
-	docker build --pull -t moov/metro2:$(VERSION) -f Dockerfile .
+	docker build --pull --build-arg VERSION=$(VERSION) -t moov/metro2:$(VERSION) -f Dockerfile .
 	docker tag moov/metro2:$(VERSION) moov/metro2:latest
 # OpenShift Docker image
 	docker build --pull -t quay.io/moov/metro2:$(VERSION) -f Dockerfile-openshift --build-arg VERSION=$(VERSION) .
@@ -71,7 +73,6 @@ cover-web:
 release: docker AUTHORS
 	go vet ./...
 	go test -coverprofile=cover-$(VERSION).out ./...
-	git tag -f $(VERSION)
 
 # From https://github.com/genuinetools/img
 .PHONY: AUTHORS
