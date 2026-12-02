@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/ccoveille/go-safecast/v2 v2.1.1
 	github.com/gorilla/mux v1.8.1
-	github.com/moov-io/base v0.68.3
+	github.com/moov-io/base v0.68.4
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c
@@ -18,6 +18,6 @@ require (
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
 	github.com/rogpeppe/go-internal v1.9.0 // indirect
-	github.com/spf13/pflag v1.0.10 // indirect
-	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	github.com/spf13/pflag v1.1.0 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 )
