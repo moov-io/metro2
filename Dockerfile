@@ -4,7 +4,8 @@ RUN apk add -U git make
 RUN adduser -D -g '' --shell /bin/false moov
 COPY . .
 RUN go mod download
-RUN make build
+ARG VERSION=dev
+RUN make build VERSION=${VERSION}
 USER moov
 
 FROM scratch
