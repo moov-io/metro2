@@ -45,6 +45,73 @@ func TestFile_StringHugeRecordDescriptorWord(t *testing.T) {
 	_ = f.Bytes()
 }
 
+func TestFile__NewFileFromReaderWithOpenBrace(t *testing.T) {
+	// A '{' inside a Metro2 file must not make NewFileFromReader decode it as JSON.
+	readAndWrite := func(t *testing.T, f File) []byte {
+		t.Helper()
+
+		trailer, err := f.GeneratorTrailer()
+		require.NoError(t, err)
+		require.NoError(t, f.SetRecord(trailer))
+		require.NoError(t, f.Validate())
+
+		buf := f.Bytes()
+		idx := bytes.IndexByte(buf, '{')
+		require.True(t, idx > 0 && idx < 1024, "expected '{' within the first 1024 bytes, found at %d", idx)
+		return buf
+	}
+
+	t.Run("packed", func(t *testing.T) {
+		f := readJSONTestFile(t, "packed_file.json")
+		base, ok := f.GetDataRecords()[0].(*lib.PackedBaseSegment)
+		require.True(t, ok)
+		base.CurrentBalance = 123 // written as the binary byte 0x7B, which is '{'
+
+		got, err := CreateFile(readAndWrite(t, f))
+		require.NoError(t, err)
+		require.Equal(t, utils.PackedFileFormat, got.GetType())
+
+		base, ok = got.GetDataRecords()[0].(*lib.PackedBaseSegment)
+		require.True(t, ok)
+		require.Equal(t, 123, base.CurrentBalance)
+	})
+
+	t.Run("character", func(t *testing.T) {
+		f := readJSONTestFile(t, "unpacked_fixed_file.json")
+		header, ok := f.(*fileInstance).Header.(*lib.HeaderRecord)
+		require.True(t, ok)
+		header.ReporterName = "ACME {US} BANK" // '{' is allowed in alphanumeric fields
+
+		got, err := CreateFile(readAndWrite(t, f))
+		require.NoError(t, err)
+		require.Equal(t, utils.CharacterFileFormat, got.GetType())
+
+		header, ok = got.(*fileInstance).Header.(*lib.HeaderRecord)
+		require.True(t, ok)
+		require.Equal(t, "ACME {US} BANK", header.ReporterName)
+	})
+
+	t.Run("json with leading whitespace", func(t *testing.T) {
+		raw, err := os.ReadFile(filepath.Join("..", "..", "test", "testdata", "packed_file.json"))
+		require.NoError(t, err)
+
+		got, err := CreateFile(append([]byte(" \t\r\n"), raw...))
+		require.NoError(t, err)
+		require.Equal(t, utils.PackedFileFormat, got.GetType())
+	})
+}
+
+func readJSONTestFile(t *testing.T, name string) File {
+	t.Helper()
+
+	raw, err := os.ReadFile(filepath.Join("..", "..", "test", "testdata", name))
+	require.NoError(t, err)
+
+	f, err := CreateFile(raw)
+	require.NoError(t, err)
+	return f
+}
+
 func TestFile__Crashers(t *testing.T) {
 	paths := readCrasherInputFilePaths(t)
 	for i := range paths {
