@@ -245,17 +245,18 @@ func scanRecord(data []byte, atEOF bool) (advance int, token []byte, err error) 
 		return length
 	}
 
+	// getStripedData collects the first size bytes that are not carriage returns or newlines and
+	// returns how many bytes of data it consumed to get them. It makes a single pass over data, so
+	// long runs of CR/LF bytes cost linear rather than quadratic time.
 	getStripedData := func(size int) (int, []byte, error) {
-		var buffer bytes.Buffer
-		for i := size; i <= len(data); i++ {
-			buffer.Reset()
-			for _, b := range data[:i] {
-				if b != '\r' && b != '\n' {
-					buffer.WriteByte(b)
-				}
+		buffer := make([]byte, 0, size)
+		for i, b := range data {
+			if b == '\r' || b == '\n' {
+				continue
 			}
-			if buffer.Len() == size {
-				return i, buffer.Bytes(), nil
+			buffer = append(buffer, b)
+			if len(buffer) == size {
+				return i + 1, buffer, nil
 			}
 		}
 		return 0, nil, io.ErrNoProgress
