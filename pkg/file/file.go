@@ -87,14 +87,11 @@ func NewFileFromReader(r io.Reader) (File, error) {
 		r = io.MultiReader(bytes.NewReader(preview), r)
 	}
 
-	// Look for the start of JSON
-	var isJSON bool
-	for i := range preview {
-		if preview[i] == '{' {
-			isJSON = true
-			break
-		}
-	}
+	// JSON contents start with '{' after any leading whitespace. A Metro2 file starts with
+	// its header record and can contain '{' later on, in alphanumeric fields or in the
+	// binary numbers and dates of the packed format.
+	trimmed := bytes.TrimLeft(preview, " \t\r\n")
+	isJSON := len(trimmed) > 0 && trimmed[0] == '{'
 
 	// Decode contents as Metro2 formatting when it's not JSON
 	if !isJSON {
