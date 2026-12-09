@@ -12,7 +12,7 @@ COPY makefile makefile
 ARG VERSION=dev
 RUN make build VERSION=${VERSION}
 
-FROM registry.access.redhat.com/ubi9/ubi-minimal:9.9-1796753429
+FROM registry.access.redhat.com/ubi9/ubi-minimal:9.9-1796838022
 ARG VERSION=unknown
 LABEL maintainer="Moov <oss@moov.io>"
 LABEL name="metro2"
