@@ -39,6 +39,17 @@ func TestReadFile(t *testing.T) {
 	}
 }
 
+func TestReadFile_LongLine(t *testing.T) {
+	line := strings.Repeat("a", 200*1024)
+	path := filepath.Join(t.TempDir(), "in.txt")
+	require.NoError(t, os.WriteFile(path, []byte(line+"\n"+line+"\n"), 0o600))
+	f, err := os.Open(path)
+	require.NoError(t, err)
+	defer f.Close()
+
+	require.Equal(t, []byte(line+line), ReadFile(f))
+}
+
 func TestReadFile_ClosedFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "in.txt")
 	require.NoError(t, os.WriteFile(path, []byte("abc"), 0o600))
@@ -94,6 +105,12 @@ func TestIsPacked(t *testing.T) {
 		{"only one fixed byte", buf(2), false},
 		{"only one variable byte", buf(7), false},
 		{"character", buf(), false},
+		{"nil", nil, false},
+		{"empty", []byte{}, false},
+		{"three bytes", []byte{1, 1, 0}, false},
+		{"four bytes fixed packed", []byte{1, 1, 0, 0}, true},
+		{"four bytes character", []byte{1, 1, 1, 1}, false},
+		{"seven bytes", []byte{1, 1, 1, 1, 1, 1, 0}, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
