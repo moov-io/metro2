@@ -10,9 +10,12 @@ import (
 	"strings"
 )
 
+const maxLineSize = 1 << 30
+
 // File Read
 func ReadFile(f *os.File) []byte {
 	scanner := bufio.NewScanner(f)
+	scanner.Buffer(nil, maxLineSize)
 	scanner.Split(bufio.ScanLines)
 	var raw []byte
 	for scanner.Scan() {
@@ -37,12 +40,12 @@ func IsVariableLength(data []byte) bool {
 func IsPacked(buf []byte) bool {
 
 	// fix packed format
-	if buf[2] == 0x00 && buf[3] == 0x00 {
+	if len(buf) >= 4 && buf[2] == 0x00 && buf[3] == 0x00 {
 		return true
 	}
 
 	// variable packed format
-	if buf[6] == 0x00 && buf[7] == 0x00 {
+	if len(buf) >= 8 && buf[6] == 0x00 && buf[7] == 0x00 {
 		return true
 	}
 
