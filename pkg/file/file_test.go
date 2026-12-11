@@ -377,6 +377,57 @@ func (t *FileTest) TestGeneratorPackedTrailer(c *check.C) {
 	c.Assert(err, check.IsNil)
 }
 
+func TestFile__TrailerCountsK3WithAgencyIdentifier(t *testing.T) {
+	// A K3 segment with agency identifier 01 or 02 reports a Fannie Mae or
+	// Freddie Mac loan number, so it counts toward TotalMortgageInformationSegments
+	// just like one with 00 (MIN only).
+	cases := []struct {
+		name    string
+		format  string
+		fixture string
+		agency  int
+	}{
+		{"unpacked/fannie mae", utils.CharacterFileFormat, "unpacked_fixed_file.json", lib.AgencyIdentifierFannieMae},
+		{"unpacked/freddie mac", utils.CharacterFileFormat, "unpacked_fixed_file.json", lib.AgencyIdentifierFreddieMac},
+		{"packed/fannie mae", utils.PackedFileFormat, "packed_file.json", lib.AgencyIdentifierFannieMae},
+		{"packed/freddie mac", utils.PackedFileFormat, "packed_file.json", lib.AgencyIdentifierFreddieMac},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join("..", "..", "test", "testdata", tc.fixture))
+			require.NoError(t, err)
+			f, err := NewFile(tc.format)
+			require.NoError(t, err)
+			require.NoError(t, json.Unmarshal(data, f))
+
+			bases := f.GetDataRecords()
+			require.Len(t, bases, 1)
+			segments := bases[0].GetSegments(lib.K3SegmentName)
+			require.Len(t, segments, 1)
+			k3, ok := segments[0].(*lib.K3Segment)
+			require.True(t, ok)
+			k3.AgencyIdentifier = tc.agency
+			k3.AccountNumber = "1234567890"
+
+			trailer, err := f.GeneratorTrailer()
+			require.NoError(t, err)
+			var total int
+			switch r := trailer.(type) {
+			case *lib.TrailerRecord:
+				total = r.TotalMortgageInformationSegments
+			case *lib.PackedTrailerRecord:
+				total = r.TotalMortgageInformationSegments
+			default:
+				t.Fatalf("unexpected trailer type %T", trailer)
+			}
+			require.Equal(t, 1, total)
+
+			// The fixture's trailer already reports one K3 segment.
+			require.NoError(t, f.Validate())
+		})
+	}
+}
+
 func (t *FileTest) TestFileValidate(c *check.C) {
 	f, err := NewFile(utils.PackedFileFormat)
 	c.Assert(err, check.IsNil)

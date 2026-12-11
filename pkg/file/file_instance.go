@@ -684,7 +684,9 @@ func (f *fileInstance) statisticPackedBase(base *lib.PackedBaseSegment, trailer 
 		if !ok {
 			continue
 		}
-		if sub.AgencyIdentifier == lib.AgencyIdentifierNotApplicable {
+		if sub.AgencyIdentifier == lib.AgencyIdentifierNotApplicable ||
+			sub.AgencyIdentifier == lib.AgencyIdentifierFannieMae ||
+			sub.AgencyIdentifier == lib.AgencyIdentifierFreddieMac {
 			trailer.TotalMortgageInformationSegments++
 		}
 	}
@@ -797,7 +799,9 @@ func (f *fileInstance) statisticBase(base *lib.BaseSegment, trailer *lib.Trailer
 		if !ok {
 			continue
 		}
-		if sub.AgencyIdentifier == lib.AgencyIdentifierNotApplicable {
+		if sub.AgencyIdentifier == lib.AgencyIdentifierNotApplicable ||
+			sub.AgencyIdentifier == lib.AgencyIdentifierFannieMae ||
+			sub.AgencyIdentifier == lib.AgencyIdentifierFreddieMac {
 			trailer.TotalMortgageInformationSegments++
 		}
 	}
