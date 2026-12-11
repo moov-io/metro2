@@ -302,7 +302,7 @@ var (
 	k2SegmentFormat = map[string]field{
 		"SegmentIdentifier":  {0, 2, alphanumeric, required},
 		"PurchasedIndicator": {2, 1, numeric, required},
-		"PurchasedName":      {3, 30, alphanumeric, required},
+		"PurchasedName":      {3, 30, alphanumeric, applicable},
 		"Reserved":           {33, 1, alphanumeric, nullable},
 	}
 	k3SegmentFormat = map[string]field{

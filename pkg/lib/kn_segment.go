@@ -203,9 +203,14 @@ func (s *K2Segment) ValidatePurchasedIndicator() error {
 // validation of purchased name
 func (s *K2Segment) ValidatePurchasedName() error {
 	if s.PurchasedIndicator == PurchasedIndicatorRemove {
+		// the name is blank filled when removing previously reported K2 Segment information
 		if !validFilledString(s.PurchasedName) {
 			return utils.NewErrInvalidValueOfField("purchased name", "k2 segment")
 		}
+		return nil
+	}
+	if s.PurchasedName == "" {
+		return utils.NewErrFieldRequired("PurchasedName", "k2 segment")
 	}
 	return nil
 }
