@@ -6,6 +6,7 @@ package lib
 
 import (
 	"bytes"
+	"strings"
 
 	"gopkg.in/check.v1"
 )
@@ -73,6 +74,29 @@ func (t *SegmentTest) TestK2SegmentWithInvalidPurchasedName(c *check.C) {
 	err = segment.Validate()
 	c.Assert(err, check.Not(check.IsNil))
 	c.Assert(err.Error(), check.DeepEquals, "purchased name in k2 segment has an invalid value")
+}
+
+func (t *SegmentTest) TestK2SegmentRemoveWithBlankName(c *check.C) {
+	// "If field 2 = 9, this field should be blank filled."
+	sample := []byte("K29" + strings.Repeat(" ", 31))
+	segment := NewK2Segment()
+	_, err := segment.Parse(sample, false)
+	c.Assert(err, check.IsNil)
+	err = segment.Validate()
+	c.Assert(err, check.IsNil)
+	c.Assert(0, check.Equals, bytes.Compare(segment.Bytes(), sample))
+
+	base := NewBaseSegment()
+	_, err = base.Parse(t.sampleBaseSegment, true)
+	c.Assert(err, check.IsNil)
+	err = base.AddApplicableSegment(segment)
+	c.Assert(err, check.IsNil)
+
+	// a Purchased From or Sold To Name is still required
+	segment = &K2Segment{SegmentIdentifier: K2SegmentIdentifier, PurchasedIndicator: PurchasedIndicatorFromName}
+	err = segment.Validate()
+	c.Assert(err, check.Not(check.IsNil))
+	c.Assert(err.Error(), check.DeepEquals, "purchased_name in k2 segment is a required field")
 }
 
 func (t *SegmentTest) TestK3Segment(c *check.C) {
