@@ -16,15 +16,21 @@ Full API documentation is on [pkg.go.dev](https://pkg.go.dev/github.com/moov-io/
 - [`pkg/lib`](https://pkg.go.dev/github.com/moov-io/metro2/pkg/lib) — header, base, trailer, and optional segments (J1, J2, K1–K4, L1, N1)
 - [`pkg/utils`](https://pkg.go.dev/github.com/moov-io/metro2/pkg/utils) — `CharacterFileFormat`, `PackedFileFormat`, and shared constants
 
-```
-# Clone the repository
-git clone git@github.com:moov-io/metro2.git
+To use `metro2` in your own Go module, add a tagged release of the package (do not use `go get -u`; it can bump the Go version in `go.mod` and leave missing `go.sum` entries):
 
-# Add a tagged package to your Go module (do not use go get -u; it can bump
-# the Go version in go.mod and leave missing go.sum entries)
-go get github.com/moov-io/metro2/pkg/file@v0.10.0
+```
+mkdir myapp && cd myapp
+go mod init example.com/myapp
+go get github.com/moov-io/metro2/pkg/file@v0.10.5
 
 go doc github.com/moov-io/metro2/pkg/file
+```
+
+To run the examples in this document, clone the repository and run them from the repository root. The examples read files from `test/testdata/`, which only exists in a clone:
+
+```
+git clone https://github.com/moov-io/metro2.git
+cd metro2
 ```
 
 ## Package overview
@@ -116,7 +122,7 @@ This example is also the `ExampleNewFileFromReader` test in `pkg/file`.
 
 A Metro 2 file has one header, one or more base (data) records, and a trailer. Base records can include optional J1/J2 (associated consumers) and K/L/N segments. After the data records are in place, call `GeneratorTrailer` (or `metro2 convert -g`) to fill in the trailer counts, then `Validate`.
 
-Character format is a 426-byte unpacked record (fixed or variable blocked). Packed format is a 366-byte variable-blocked record with binary descriptor words. See [File structure](/file-structure/) and each bureau's Metro 2 specification for which format to send.
+Character format is a 426-byte unpacked record (fixed or variable blocked). Packed format is a 366-byte variable-blocked record with binary descriptor words. See [File structure]({{ site.baseurl }}/file-structure/) and each bureau's Metro 2 specification for which format to send.
 
 The following program builds a character-format file, attaches a J1 segment in JSON and a K1 segment in code, generates the trailer, and validates the result. It is tested as `Example_createFile` in `pkg/file`.
 

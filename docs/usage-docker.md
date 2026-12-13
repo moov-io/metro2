@@ -47,3 +47,36 @@ curl -X POST --form "file=@./test/testdata/packed_file.dat" --form "format=json"
 ```
 {"header": {"blockDescriptorWord": 370,"recordDescriptorWord": 366,"recordIdentifier": "HEADER","transUnionProgramIdentifier": "5555555555","activityDate": "2002-08-20T00:00:00Z", ...
 ```
+
+## Operating the container
+
+The image is built `FROM scratch`. It holds the `metro2` binary, CA certificates and a non-root `moov` user, and the container runs as `moov`. The entrypoint is the `metro2` command line tool and the default command is `web`, so the arguments after the image name are `metro2` commands.
+
+Run the server with Docker Compose (save as `compose.yaml`). This example serves on port 9000 with `web --port`:
+
+```yaml
+services:
+  metro2:
+    image: moov/metro2:latest
+    command: ["web", "--port", "9000"]
+    ports:
+      - "9000:9000"
+```
+
+```
+docker compose up -d
+curl http://localhost:9000/health
+```
+
+The port is set only with `web --port`. The `metro2` server does not read it from an environment variable.
+
+To run a command line command in Docker, put the command after the image name and mount your files into the container. This example validates a file from `test/testdata`:
+
+```
+docker run --rm -v "$PWD/test/testdata:/data:ro" moov/metro2:latest validator --input /data/packed_file.dat
+docker compose run --rm metro2 version
+```
+
+The server writes uploads larger than 32 MB to temporary files in `/tmp`. Releases newer than v0.10.5 include a writable `/tmp`. For v0.10.5 and older images, add `--tmpfs /tmp` (or `tmpfs: ["/tmp"]` in Compose).
+
+Because the image is `scratch`, it has no shell, `curl` or `wget`. A container `HEALTHCHECK` that runs a command in the container cannot work. Check `GET /health` from outside the container, for example with your orchestrator's HTTP probe.

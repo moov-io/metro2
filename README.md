@@ -37,6 +37,7 @@ Metro2 implements a reader, writer, and validator for consumer credit history re
 - [Usage](#usage)
   - As an API
     - [Docker](#docker)
+    - [Operating the container](#operating-the-container)
     - [Google Cloud](#google-cloud-run)
     - [Data persistence](#data-persistence)
   - [As a command line tool](#command-line)
@@ -92,6 +93,39 @@ curl -X POST --form "file=@./test/testdata/packed_file.dat" --form "format=json"
 {"header": {"blockDescriptorWord": 370,"recordDescriptorWord": 366,"recordIdentifier": "HEADER","transUnionProgramIdentifier": "5555555555","activityDate": "2002-08-20T00:00:00Z", ...
 ```
 
+#### Operating the container
+
+The image is built `FROM scratch`. It holds the `metro2` binary, CA certificates and a non-root `moov` user, and the container runs as `moov`. The entrypoint is the `metro2` command line tool and the default command is `web`, so the arguments after the image name are `metro2` commands.
+
+Run the server with Docker Compose (save as `compose.yaml`). This example serves on port 9000 with `web --port`:
+
+```yaml
+services:
+  metro2:
+    image: moov/metro2:latest
+    command: ["web", "--port", "9000"]
+    ports:
+      - "9000:9000"
+```
+
+```
+docker compose up -d
+curl http://localhost:9000/health
+```
+
+The port is set only with `web --port`. The `metro2` server does not read it from an environment variable.
+
+To run a command line command in Docker, put the command after the image name and mount your files into the container. This example validates a file from `test/testdata`:
+
+```
+docker run --rm -v "$PWD/test/testdata:/data:ro" moov/metro2:latest validator --input /data/packed_file.dat
+docker compose run --rm metro2 version
+```
+
+The server writes uploads larger than 32 MB to temporary files in `/tmp`. Releases newer than v0.10.5 include a writable `/tmp`. For v0.10.5 and older images, add `--tmpfs /tmp` (or `tmpfs: ["/tmp"]` in Compose).
+
+Because the image is `scratch`, it has no shell, `curl` or `wget`. A container `HEALTHCHECK` that runs a command in the container cannot work. Check `GET /health` from outside the container, for example with your orchestrator's HTTP probe.
+
 ### Google Cloud Run
 
 To get started in a hosted environment you can deploy this project to the Google Cloud Platform.
@@ -145,7 +179,7 @@ Metro2 has a command line interface to manage Metro 2 files and launch a web ser
 Download a release binary from the [latest GitHub release](https://github.com/moov-io/metro2/releases/latest). Assets are named `metro2-linux-amd64`, `metro2-darwin-amd64`, and `metro2.exe` (Windows):
 
 ```
-curl -sSL -o metro2 "https://github.com/moov-io/metro2/releases/download/v0.10.0/metro2-linux-amd64"
+curl -sSL -o metro2 "https://github.com/moov-io/metro2/releases/latest/download/metro2-linux-amd64"
 chmod +x metro2
 ```
 
@@ -175,8 +209,8 @@ Available Commands:
   web         Launches web server
 
 Flags:
-  -h, --help           help for metro2
-      --input string   input file (default is $PWD/metro.json)
+  -h, --help[=true|false]   help for metro2
+      --input string        input file (default is $PWD/metro.json)
 
 Use "metro2 [command] --help" for more information about a command.
 ```
@@ -199,15 +233,22 @@ Each interaction that the library supports is exposed in a command-line option:
 This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go v1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/metro2/releases/latest) as well. We highly recommend you use a tagged release for production.
 
 ### Package Installation
-```
-# Clone the repository
-git clone git@github.com:moov-io/metro2.git
 
-# Add a tagged package to your Go module (avoid go get -u; it can bump
-# the Go version in go.mod and leave missing go.sum entries)
-go get github.com/moov-io/metro2/pkg/file@v0.10.0
+To use `metro2` in your own Go module, add a tagged release of the package (avoid `go get -u`; it can bump the Go version in `go.mod` and leave missing `go.sum` entries):
+
+```
+mkdir myapp && cd myapp
+go mod init example.com/myapp
+go get github.com/moov-io/metro2/pkg/file@v0.10.5
 
 go doc github.com/moov-io/metro2/pkg/file
+```
+
+To run the examples in this document, clone the repository and run them from the repository root. The examples read files from `test/testdata/`, which only exists in a clone:
+
+```
+git clone https://github.com/moov-io/metro2.git
+cd metro2
 ```
 
 ### Package Overview

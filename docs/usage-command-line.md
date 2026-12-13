@@ -15,7 +15,7 @@ Metro2 has a command line interface to manage Metro 2 files and launch a web ser
 Download a release binary from the [latest GitHub release](https://github.com/moov-io/metro2/releases/latest). Assets are named `metro2-linux-amd64`, `metro2-darwin-amd64`, and `metro2.exe` (Windows). For example, on Linux:
 
 ```
-curl -sSL -o metro2 "https://github.com/moov-io/metro2/releases/download/v0.10.0/metro2-linux-amd64"
+curl -sSL -o metro2 "https://github.com/moov-io/metro2/releases/latest/download/metro2-linux-amd64"
 chmod +x metro2
 ```
 
@@ -47,15 +47,15 @@ Available Commands:
   web         Launches web server
 
 Flags:
-  -h, --help           help for metro2
-      --input string   input file (default is $PWD/metro.json)
+  -h, --help[=true|false]   help for metro2
+      --input string        input file (default is $PWD/metro.json)
 
 Use "metro2 [command] --help" for more information about a command.
 ```
 
 ```
 metro2 version
-v0.10.0
+v0.10.5
 ```
 
 ### Exit codes
@@ -96,11 +96,11 @@ Usage:
   metro2 convert [output] [flags]
 
 Flags:
-      --format string   format of metro file(required) (default "json")
-  -g, --generate        generate trailer record
-  -h, --help            help for convert
-  -n, --newline         has new line
-      --type string     file type (character or packed)
+      --format string           format of metro file(required) (default "json")
+  -g, --generate[=true|false]   generate trailer record
+  -h, --help[=true|false]       help for convert
+  -n, --newline[=true|false]    has new line
+      --type string             file type (character or packed)
 
 Global Flags:
       --input string   input file (default is $PWD/metro.json)
@@ -143,9 +143,9 @@ Usage:
   metro2 print [flags]
 
 Flags:
-      --format string   print format (default "json")
-  -h, --help            help for print
-  -n, --newline         has new line
+      --format string          print format (default "json")
+  -h, --help[=true|false]      help for print
+  -n, --newline[=true|false]   has new line
 
 Global Flags:
       --input string   input file (default is $PWD/metro.json)
@@ -186,7 +186,7 @@ Usage:
   metro2 validator [flags]
 
 Flags:
-  -h, --help   help for validator
+  -h, --help[=true|false]   help for validator
 
 Global Flags:
       --input string   input file (default is $PWD/metro.json)
@@ -210,9 +210,9 @@ Usage:
   metro2 web [flags]
 
 Flags:
-  -h, --help          help for web
-      --port string   port of the web server (default "8080")
-  -t, --test          test server
+  -h, --help[=true|false]   help for web
+      --port string         port of the web server (default "8080")
+  -t, --test[=true|false]   test server
 
 Global Flags:
       --input string   input file (default is $PWD/metro.json)
