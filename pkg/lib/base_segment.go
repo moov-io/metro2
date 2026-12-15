@@ -578,7 +578,11 @@ func (r *BaseSegment) String() string {
 	var buf strings.Builder
 	specifications := r.toSpecifications(baseSegmentCharacterFormat)
 	fields := reflect.ValueOf(r).Elem()
-	blockSize := clampedBlockSize(r.RecordDescriptorWord)
+	blockSize := r.BlockDescriptorWord
+	if blockSize == 0 {
+		blockSize = r.RecordDescriptorWord
+	}
+	blockSize = clampedBlockSize(blockSize)
 	if blockSize > 0 {
 		buf.Grow(blockSize)
 	}

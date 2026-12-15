@@ -64,6 +64,26 @@ func (t *SegmentTest) TestBaseSegment(c *check.C) {
 	c.Assert(err, check.IsNil)
 }
 
+func (t *SegmentTest) TestBaseSegmentBlockSize(c *check.C) {
+	segment := NewBaseSegment()
+	_, err := segment.Parse(t.sampleBaseSegment, true)
+	c.Assert(err, check.IsNil)
+	c.Assert(segment.Length(), check.Equals, 1264)
+	c.Assert(segment.BlockSize(), check.Equals, 1268)
+
+	// Without the N1 segment the record is padded with blanks to the size in its
+	// Block Descriptor Word, which the reader uses to find the next record.
+	base, ok := segment.(*BaseSegment)
+	c.Assert(ok, check.Equals, true)
+	base.n1Segment = nil
+	raw := base.Bytes()
+	c.Assert(len(raw), check.Equals, 1268)
+
+	read, err := NewBaseSegment().Parse(raw, true)
+	c.Assert(err, check.IsNil)
+	c.Assert(read, check.Equals, len(raw))
+}
+
 func (t *SegmentTest) TestBaseSegmentWithInvalidData(c *check.C) {
 	segment := NewBaseSegment()
 	_, err := segment.Parse(append([]byte("ERROR"), t.sampleBaseSegment...), false)

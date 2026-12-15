@@ -183,6 +183,14 @@ func (t *FileTest) TestJsonWithUnpackedVariableBlocked(c *check.C) {
 	c.Assert(jsonStr, check.Equals, string(t.unpackedVariableBlockedJson))
 }
 
+func (t *FileTest) TestParseWithUnpackedVariableBlockedFileParse(c *check.C) {
+	f, err := NewFile(utils.CharacterFileFormat)
+	c.Assert(err, check.IsNil)
+	err = f.Parse(t.unpackedVariableBlockedRaw, true)
+	c.Assert(err, check.IsNil)
+	c.Assert(f.Validate(), check.IsNil)
+}
+
 func (t *FileTest) TestJsonWithUnpackedFixedLength(c *check.C) {
 	f, err := NewFile(utils.CharacterFileFormat)
 	c.Assert(err, check.IsNil)
@@ -504,6 +512,10 @@ func (t *FileTest) TestWithUnknownFileType(c *check.C) {
 func TestFile__Reader(t *testing.T) {
 	t.Run("Read with unpacked fixed file", func(t *testing.T) {
 		readUnpackedFixedFile(t)
+	})
+
+	t.Run("Read with unpacked variable file", func(t *testing.T) {
+		readUnpackedVariableFile(t)
 	})
 
 	t.Run("Read with packed file", func(t *testing.T) {
