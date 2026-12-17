@@ -1,78 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797422813857,
+  "lastUpdate": 1797490504768,
   "repoUrl": "https://github.com/moov-io/metro2",
   "entries": {
     "moov-io/metro2": [
-      {
-        "commit": {
-          "author": {
-            "name": "Adam Shannon",
-            "username": "adamdecaf",
-            "email": "adamkshannon@gmail.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "95b574af35f5bbfddf4fdaa79fe49036476651e7",
-          "message": "ci: run file-read Go benchmarks in this repository (#275)",
-          "timestamp": "2026-09-14T18:43:34Z",
-          "url": "https://github.com/moov-io/metro2/commit/95b574af35f5bbfddf4fdaa79fe49036476651e7"
-        },
-        "date": 1789970242825,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file",
-            "value": 187846,
-            "unit": "ns/op\t   24448 B/op\t     604 allocs/op",
-            "extra": "5935 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - ns/op",
-            "value": 187846,
-            "unit": "ns/op",
-            "extra": "5935 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - B/op",
-            "value": 24448,
-            "unit": "B/op",
-            "extra": "5935 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - allocs/op",
-            "value": 604,
-            "unit": "allocs/op",
-            "extra": "5935 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file",
-            "value": 195679,
-            "unit": "ns/op\t   29273 B/op\t     774 allocs/op",
-            "extra": "5764 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - ns/op",
-            "value": 195679,
-            "unit": "ns/op",
-            "extra": "5764 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - B/op",
-            "value": 29273,
-            "unit": "B/op",
-            "extra": "5764 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - allocs/op",
-            "value": 774,
-            "unit": "allocs/op",
-            "extra": "5764 times\n4 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -6300,6 +6230,76 @@ window.BENCHMARK_DATA = {
             "value": 771,
             "unit": "allocs/op",
             "extra": "8820 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "renovate[bot]",
+            "username": "renovate[bot]",
+            "email": "29139614+renovate[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "6bcf4e20ecc18b821ae217ee8e0e7b0da77e4577",
+          "message": "chore(deps): update registry.access.redhat.com/ubi9/ubi-minimal docker tag to v9.9-1797412463 (#335)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-16T19:38:50Z",
+          "url": "https://github.com/moov-io/metro2/commit/6bcf4e20ecc18b821ae217ee8e0e7b0da77e4577"
+        },
+        "date": 1797490503816,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file",
+            "value": 128844.5,
+            "unit": "ns/op\t24184 B/op\t601 allocs/op",
+            "extra": "9502 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - ns/op",
+            "value": 128844.5,
+            "unit": "ns/op",
+            "extra": "9502 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - B/op",
+            "value": 24184,
+            "unit": "B/op",
+            "extra": "9502 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - allocs/op",
+            "value": 601,
+            "unit": "allocs/op",
+            "extra": "9502 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file",
+            "value": 133337,
+            "unit": "ns/op\t28944 B/op\t771 allocs/op",
+            "extra": "8762 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - ns/op",
+            "value": 133337,
+            "unit": "ns/op",
+            "extra": "8762 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - B/op",
+            "value": 28944,
+            "unit": "B/op",
+            "extra": "8762 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - allocs/op",
+            "value": 771,
+            "unit": "allocs/op",
+            "extra": "8762 times\n2 procs"
           }
         ]
       }
