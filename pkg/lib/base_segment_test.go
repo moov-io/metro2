@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"testing"
+	"time"
 
 	"gopkg.in/check.v1"
 
@@ -527,4 +528,156 @@ func (t *SegmentTest) TestBaseSegmentCorrectionIndicator(c *check.C) {
 	segment.CorrectionIndicator = 2
 	err = segment.ValidateCorrectionIndicator()
 	c.Assert(err, check.Not(check.IsNil))
+}
+
+type baseSegmentValidatorCase struct {
+	name    string
+	setup   func(*BaseSegment)
+	wantErr bool
+}
+
+type baseSegmentValidatorSuite struct {
+	field  string
+	base   func(*BaseSegment) error
+	packed func(*PackedBaseSegment) error
+	// record name the packed validator reports in its error message
+	packedRecordName string
+	cases            []baseSegmentValidatorCase
+}
+
+func runBaseSegmentValidatorSuites(t *testing.T, suites []baseSegmentValidatorSuite) {
+	t.Helper()
+	for _, suite := range suites {
+		for _, tc := range suite.cases {
+			t.Run(suite.field+"/"+tc.name, func(t *testing.T) {
+				base := &BaseSegment{}
+				tc.setup(base)
+				assertValidatorResult(t, suite.base(base), tc.wantErr, suite.field, "base segment")
+
+				packedSource := &BaseSegment{}
+				tc.setup(packedSource)
+				packed := (*PackedBaseSegment)(packedSource)
+				assertValidatorResult(t, suite.packed(packed), tc.wantErr, suite.field, suite.packedRecordName)
+			})
+		}
+	}
+}
+
+func assertValidatorResult(t *testing.T, err error, wantErr bool, field, recordName string) {
+	t.Helper()
+	if !wantErr {
+		if err != nil {
+			t.Errorf("%s: unexpected error: %v", recordName, err)
+		}
+		return
+	}
+	want := field + " in " + recordName + " has an invalid value"
+	if err == nil {
+		t.Errorf("%s: expected error %q, got nil", recordName, want)
+		return
+	}
+	if err.Error() != want {
+		t.Errorf("%s: error = %q, want %q", recordName, err.Error(), want)
+	}
+}
+
+func TestBaseSegmentFieldValidators(t *testing.T) {
+	birthDate := utils.Time(time.Date(1980, time.January, 2, 0, 0, 0, 0, time.UTC))
+
+	withSSNAndBirth := func(ssn int, dob utils.Time, ecoa string) func(*BaseSegment) {
+		return func(s *BaseSegment) {
+			s.SocialSecurityNumber = ssn
+			s.DateBirth = dob
+			s.ECOACode = ecoa
+		}
+	}
+	withStatusAndRating := func(status, rating string) func(*BaseSegment) {
+		return func(s *BaseSegment) {
+			s.AccountStatus = status
+			s.PaymentRating = rating
+		}
+	}
+	withStatus := func(status string) func(*BaseSegment) {
+		return func(s *BaseSegment) { s.AccountStatus = status }
+	}
+	withSpecialComment := func(code string) func(*BaseSegment) {
+		return func(s *BaseSegment) { s.SpecialComment = code }
+	}
+
+	runBaseSegmentValidatorSuites(t, []baseSegmentValidatorSuite{
+		{
+			field:  "social security number",
+			base:   (*BaseSegment).ValidateSocialSecurityNumber,
+			packed: (*PackedBaseSegment).ValidateSocialSecurityNumber,
+			// Locks in current behavior: the packed validator reports "base segment".
+			packedRecordName: "base segment",
+			cases: []baseSegmentValidatorCase{
+				{"ssn only", withSSNAndBirth(445112877, utils.Time{}, "1"), false},
+				{"birth date only", withSSNAndBirth(0, birthDate, "1"), false},
+				{"ssn and birth date", withSSNAndBirth(445112877, birthDate, "1"), false},
+				{"neither, ecoa 2 business", withSSNAndBirth(0, utils.Time{}, "2"), false},
+				{"neither, ecoa 5 business", withSSNAndBirth(0, utils.Time{}, "5"), false},
+				{"neither, ecoa 1 individual", withSSNAndBirth(0, utils.Time{}, "1"), true},
+				{"neither, ecoa 3 authorized user", withSSNAndBirth(0, utils.Time{}, "3"), true},
+				{"neither, ecoa blank", withSSNAndBirth(0, utils.Time{}, ""), true},
+			},
+		},
+		{
+			field:            "payment rating",
+			base:             (*BaseSegment).ValidatePaymentRating,
+			packed:           (*PackedBaseSegment).ValidatePaymentRating,
+			packedRecordName: "packed base segment",
+			cases: []baseSegmentValidatorCase{
+				{"status 05 rating current", withStatusAndRating(AccountStatus05, PaymentRatingCurrent), false},
+				{"status 13 rating 30 days", withStatusAndRating(AccountStatus13, PaymentRatingPast30), false},
+				{"status 65 rating collection", withStatusAndRating(AccountStatus65, PaymentRatingCollection), false},
+				{"status 88 rating charge-off", withStatusAndRating(AccountStatus88, PaymentRatingChargeOff), false},
+				{"status 89 rating 180 days", withStatusAndRating(AccountStatus89, PaymentRatingPast180), false},
+				{"status 94 rating 90 days", withStatusAndRating(AccountStatus94, PaymentRatingPast90), false},
+				{"status 95 rating 60 days", withStatusAndRating(AccountStatus95, PaymentRatingPast60), false},
+				{"status 11 rating blank", withStatusAndRating(AccountStatus11, ""), false},
+				{"status 97 rating blank", withStatusAndRating(AccountStatus97, ""), false},
+				{"status 05 rating blank", withStatusAndRating(AccountStatus05, ""), true},
+				{"status 13 rating unknown", withStatusAndRating(AccountStatus13, "Z"), true},
+				{"status 95 rating lowercase", withStatusAndRating(AccountStatus95, "g"), true},
+				{"status 11 rating present", withStatusAndRating(AccountStatus11, PaymentRatingCurrent), true},
+				{"status 97 rating present", withStatusAndRating(AccountStatus97, PaymentRatingChargeOff), true},
+			},
+		},
+		{
+			field:            "account status",
+			base:             (*BaseSegment).ValidateAccountStatus,
+			packed:           (*PackedBaseSegment).ValidateAccountStatus,
+			packedRecordName: "packed base segment",
+			cases: []baseSegmentValidatorCase{
+				{"11 current", withStatus(AccountStatus11), false},
+				{"DA delete", withStatus(AccountStatusDA), false},
+				{"DF delete fraud", withStatus(AccountStatusDF), false},
+				{"05 transferred", withStatus(AccountStatus05), false},
+				{"97 unpaid charge-off", withStatus(AccountStatus97), false},
+				{"95 voluntary surrender", withStatus(AccountStatus95), false},
+				{"blank", withStatus(""), true},
+				{"unknown code", withStatus("FF"), true},
+				{"unlisted numeric code", withStatus("12"), true},
+				{"single digit", withStatus("5"), true},
+				{"lowercase", withStatus("da"), true},
+			},
+		},
+		{
+			field:            "special comment",
+			base:             (*BaseSegment).ValidateSpecialComment,
+			packed:           (*PackedBaseSegment).ValidateSpecialComment,
+			packedRecordName: "packed base segment",
+			cases: []baseSegmentValidatorCase{
+				{"blank", withSpecialComment(SpecialCommentCodeBlank), false},
+				{"single letter B", withSpecialComment(SpecialCommentCodeB), false},
+				{"two letters AB", withSpecialComment(SpecialCommentCodeAB), false},
+				{"two letters DE", withSpecialComment(SpecialCommentCodeDE), false},
+				{"unknown code", withSpecialComment("FF"), true},
+				{"lowercase", withSpecialComment("ab"), true},
+				{"too long", withSpecialComment("ABC"), true},
+				{"whitespace", withSpecialComment(" "), true},
+			},
+		},
+	})
 }
