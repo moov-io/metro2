@@ -114,6 +114,18 @@ func TestFile__PackedLineBreakBytes(t *testing.T) {
 	}
 }
 
+func TestFile__ParseTruncatedPackedFile(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "test", "testdata", "packed_file.dat"))
+	require.NoError(t, err)
+
+	for size := range raw {
+		f, err := NewFile(utils.PackedFileFormat)
+		require.NoError(t, err)
+		require.NotPanics(t, func() { err = f.Parse(raw[:size], true) }, "size=%d", size)
+		require.Error(t, err, "size=%d", size)
+	}
+}
+
 func TestScanRecord_PackedDescriptorWord(t *testing.T) {
 	record := func(size int) []byte {
 		rec := make([]byte, size)

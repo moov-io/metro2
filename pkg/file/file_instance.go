@@ -208,7 +208,12 @@ func (f *fileInstance) Parse(record []byte, isVariableLength bool) error {
 	// same bytes as a line break, so only the line breaks between them are skipped.
 	skipLineBreaks := func() {}
 	if f.format == utils.PackedFileFormat {
-		skipLineBreaks = func() { offset += packedRecordStart(record[offset:]) }
+		skipLineBreaks = func() {
+			// A block descriptor can declare more bytes than the record has.
+			if offset < len(record) {
+				offset += packedRecordStart(record[offset:])
+			}
+		}
 	} else {
 		// remove new lines
 		record = slices.DeleteFunc(record, func(b byte) bool {
