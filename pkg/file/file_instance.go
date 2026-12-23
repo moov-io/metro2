@@ -201,16 +201,24 @@ func (f *fileInstance) Validate() error {
 // Parse attempts to initialize a *File object assuming the input is valid raw data.
 func (f *fileInstance) Parse(record []byte, isVariableLength bool) error {
 
-	// remove new lines
-	record = slices.DeleteFunc(record, func(b byte) bool {
-		return b == '\r' || b == '\n'
-	})
-
 	f.Bases = []lib.Record{}
 	offset := 0
 
+	// skipLineBreaks moves offset to the next record. Packed records are binary and can contain the
+	// same bytes as a line break, so only the line breaks between them are skipped.
+	skipLineBreaks := func() {}
+	if f.format == utils.PackedFileFormat {
+		skipLineBreaks = func() { offset += packedRecordStart(record[offset:]) }
+	} else {
+		// remove new lines
+		record = slices.DeleteFunc(record, func(b byte) bool {
+			return b == '\r' || b == '\n'
+		})
+	}
+
 	// Header Record
-	head, err := f.Header.Parse(record, isVariableLength)
+	skipLineBreaks()
+	head, err := f.Header.Parse(record[offset:], isVariableLength)
 	if err != nil {
 		return err
 	}
@@ -225,6 +233,7 @@ func (f *fileInstance) Parse(record []byte, isVariableLength bool) error {
 			base = lib.NewBaseSegment()
 		}
 
+		skipLineBreaks()
 		if offset <= 0 || len(record) <= offset {
 			return utils.NewErrSegmentLength("base record")
 		}
@@ -246,6 +255,7 @@ func (f *fileInstance) Parse(record []byte, isVariableLength bool) error {
 		return err
 	}
 	offset += tread
+	skipLineBreaks()
 
 	if offset != len(record) {
 		return utils.NewErrFailedParsing()
