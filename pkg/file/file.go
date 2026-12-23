@@ -275,18 +275,12 @@ func scanRecord(data []byte, atEOF bool) (advance int, token []byte, err error) 
 	}
 
 	_, bdw, _ := getStripedData(4)
-	// trying to read for unpacked format
 	size, readErr := strconv.ParseInt(string(bdw), 10, 32)
-	if readErr == nil {
-		if size < lib.UnpackedRecordLength {
-			return 0, nil, io.ErrNoProgress
-		}
-	} else {
-		// trying to read for packed format
-		size = int64(binary.BigEndian.Uint16(bdw))
-		if size < lib.PackedRecordLength {
-			return 0, nil, io.ErrNoProgress
-		}
+	if readErr != nil {
+		return scanPackedRecord(data, atEOF)
+	}
+	if size < lib.UnpackedRecordLength {
+		return 0, nil, io.ErrNoProgress
 	}
 
 	if int(size) <= length {
@@ -299,4 +293,49 @@ func scanRecord(data []byte, atEOF bool) (advance int, token []byte, err error) 
 
 	// request more data.
 	return 0, nil, nil
+}
+
+// scanPackedRecord splits the next packed record. Numbers, dates and descriptor words are binary
+// in the packed format, so 0x0A and 0x0D can be part of a record. Only line breaks between records
+// are skipped.
+func scanPackedRecord(data []byte, atEOF bool) (advance int, token []byte, err error) {
+	start := packedRecordStart(data)
+	if len(data) < start+4 {
+		if atEOF {
+			return 0, nil, io.ErrUnexpectedEOF
+		}
+		return 0, nil, nil
+	}
+
+	size := int(binary.BigEndian.Uint16(data[start:]))
+	if size < lib.PackedRecordLength {
+		return 0, nil, io.ErrNoProgress
+	}
+
+	end := start + size
+	if end <= len(data) {
+		return end, data[start:end], nil
+	}
+	if atEOF {
+		return 0, nil, io.ErrUnexpectedEOF
+	}
+	return 0, nil, nil
+}
+
+// packedRecordStart returns the index of the first packed record in data, after any line breaks.
+func packedRecordStart(data []byte) int {
+	start := 0
+	for start < len(data) && (data[start] == '\r' || data[start] == '\n') {
+		start++
+	}
+
+	// The two length bytes of the descriptor word can also be 0x0A or 0x0D. The word ends with two
+	// zero bytes, which shows where it starts.
+	for i := start; i >= 0 && i >= start-2; i-- {
+		if len(data) >= i+4 && data[i+2] == 0x00 && data[i+3] == 0x00 &&
+			binary.BigEndian.Uint16(data[i:]) >= lib.PackedRecordLength {
+			return i
+		}
+	}
+	return start
 }

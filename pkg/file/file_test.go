@@ -6,6 +6,7 @@ package file
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -67,6 +68,81 @@ func TestScanRecord_LeadingNewlines(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, token, token2)
 	require.Equal(t, 100+len(rec), advance)
+}
+
+func TestFile__PackedLineBreakBytes(t *testing.T) {
+	// 10 and 13 are the bytes 0x0A and 0x0D in a packed number. They are not line breaks.
+	tests := []struct {
+		name     string
+		accounts int
+		balance  int
+	}{
+		{"balance of 10", 1, 10},
+		{"balance of 13", 1, 13},
+		{"balance of 2573", 1, 2573}, // 0x0A0D
+		{"block count of 10", 8, 100},
+		{"10 accounts", 10, 100},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := readJSONTestFile(t, "packed_file.json")
+			base, ok := f.GetDataRecords()[0].(*lib.PackedBaseSegment)
+			require.True(t, ok)
+			base.CurrentBalance = tt.balance
+			for i := 1; i < tt.accounts; i++ {
+				require.NoError(t, f.AddDataRecord(base))
+			}
+			trailer, err := f.GeneratorTrailer()
+			require.NoError(t, err)
+			require.NoError(t, f.SetRecord(trailer))
+			require.NoError(t, f.Validate())
+
+			for _, newline := range []bool{false, true} {
+				raw := []byte(f.String(newline))
+
+				got, err := NewReader(bytes.NewReader(raw)).Read()
+				require.NoError(t, err)
+				require.NoError(t, got.Validate())
+				require.Equal(t, f.String(false), got.String(false))
+
+				parsed, err := NewFile(utils.PackedFileFormat)
+				require.NoError(t, err)
+				require.NoError(t, parsed.Parse(raw, true))
+				require.Equal(t, f.String(false), parsed.String(false))
+			}
+		})
+	}
+}
+
+func TestFile__ParseTruncatedPackedFile(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "test", "testdata", "packed_file.dat"))
+	require.NoError(t, err)
+
+	for size := range raw {
+		f, err := NewFile(utils.PackedFileFormat)
+		require.NoError(t, err)
+		require.NotPanics(t, func() { err = f.Parse(raw[:size], true) }, "size=%d", size)
+		require.Error(t, err, "size=%d", size)
+	}
+}
+
+func TestScanRecord_PackedDescriptorWord(t *testing.T) {
+	record := func(size int) []byte {
+		rec := make([]byte, size)
+		binary.BigEndian.PutUint16(rec, uint16(size))
+		binary.BigEndian.PutUint16(rec[4:], uint16(size-4))
+		return rec
+	}
+	// 522 is 0x020A, 2562 is 0x0A02, 2573 is 0x0A0D and 1024 is 0x0400
+	for _, size := range []int{370, 522, 1024, 2562, 2573} {
+		for _, lineBreak := range []string{"", "\n", "\r\n", "\n\n\n"} {
+			rec := record(size)
+			advance, token, err := scanRecord(append([]byte(lineBreak), rec...), true)
+			require.NoError(t, err, "size=%d lineBreak=%q", size, lineBreak)
+			require.Equal(t, rec, token)
+			require.Equal(t, len(lineBreak)+size, advance)
+		}
+	}
 }
 
 func TestFile__NewFileFromReaderWithOpenBrace(t *testing.T) {
