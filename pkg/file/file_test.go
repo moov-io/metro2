@@ -45,6 +45,30 @@ func TestFile_StringHugeRecordDescriptorWord(t *testing.T) {
 	_ = f.Bytes()
 }
 
+func TestScanRecord_LeadingNewlines(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "test", "testdata", "unpacked_fixed_file.dat"))
+	require.NoError(t, err)
+
+	want, err := NewFileFromReader(bytes.NewReader(raw))
+	require.NoError(t, err)
+
+	padded := append(bytes.Repeat([]byte{'\n'}, 4096), raw...)
+	got, err := NewFileFromReader(bytes.NewReader(padded))
+	require.NoError(t, err)
+	require.Equal(t, want.String(false), got.String(false))
+
+	rec := raw[:470] // first unpacked record, length prefix 0470
+	_, token, err := scanRecord(rec, true)
+	require.NoError(t, err)
+	require.Equal(t, rec, token)
+
+	withCRLF := append(bytes.Repeat([]byte{'\r', '\n'}, 50), rec...)
+	advance, token2, err := scanRecord(withCRLF, true)
+	require.NoError(t, err)
+	require.Equal(t, token, token2)
+	require.Equal(t, 100+len(rec), advance)
+}
+
 func TestFile__NewFileFromReaderWithOpenBrace(t *testing.T) {
 	// A '{' inside a Metro2 file must not make NewFileFromReader decode it as JSON.
 	readAndWrite := func(t *testing.T, f File) []byte {
