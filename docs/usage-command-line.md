@@ -83,7 +83,7 @@ Metro 2 files are either **character** (unpacked) or **packed**:
 - **Character** format uses 426-byte header, base, and trailer records encoded as ASCII. Fixed character files omit the block descriptor word and start with a 4-digit record descriptor word (for example `0426HEADER`). Variable-blocked character files include both a 4-digit block descriptor word and a record descriptor word (for example `04960426HEADER` in `test/testdata/unpacked_variable_file.dat`). Character format is preferred for electronic transmission.
 - **Packed** format uses 366-byte records. The block and record descriptor words are 4-byte binary values (a big-endian uint16 in the first two bytes, then two zero bytes), so a packed Metro 2 file is not plain text. `test/testdata/packed_file.json` is a packed file (`"blockDescriptorWord": 370`, `"recordDescriptorWord": 366`).
 
-`convert` and `print` accept `--format json` or `--format metro`. `--format metro` writes the raw Metro 2 records. On `convert`, `--type character` or `--type packed` changes the file type before writing. `--type character` recasts packed records to character encoding but keeps the original descriptor-word values, so converting `packed_file.json` with `--type character` starts with `03700366HEADER` rather than `0426HEADER`. Use `-n` / `--newline` to insert a newline after each record, and `-g` / `--generate` to replace the trailer with one computed from the data records (`GeneratorTrailer`).
+`convert` and `print` accept `--format json` or `--format metro`. `--format metro` writes the raw Metro 2 records. On `convert`, `--type character` or `--type packed` changes the file type before writing. The descriptor words are updated to the new record length: converting `packed_file.json` with `--type character` writes a variable-blocked file that starts with `04300426HEADER`. Packed files are always variable blocked, so `--type packed` adds block descriptor words to a fixed character file. Use `-n` / `--newline` to insert a newline after each record, and `-g` / `--generate` to replace the trailer with one computed from the data records (`GeneratorTrailer`).
 
 Follow each credit bureau's Metro 2 specification for whether they expect packed or character format and fixed or variable blocking.
 
@@ -132,7 +132,7 @@ To emit character-encoded records and separate them with newlines:
 metro2 convert output/character.metro --input test/testdata/packed_file.json --format metro --type character -n
 ```
 
-The resulting file starts with `03700366HEADER`.
+The resulting file starts with `04300426HEADER`.
 
 ### file print
 

@@ -422,7 +422,7 @@ func (f *fileInstance) GetType() string {
 	return f.format
 }
 
-// GetType returns type of the file
+// SetType converts the records of the file to newType, with descriptor words that match their new length
 func (f *fileInstance) SetType(newType string) error {
 	if newType != utils.CharacterFileFormat && newType != utils.PackedFileFormat {
 		return errors.New("invalid type")
@@ -440,6 +440,7 @@ func (f *fileInstance) SetType(newType string) error {
 				return fmt.Errorf("unexpected PackedHeaderRecord: %T", f.Header)
 			}
 			newHeader := lib.HeaderRecord(*rec)
+			setDescriptorWords(newType, &newHeader.BlockDescriptorWord, &newHeader.RecordDescriptorWord)
 			f.Header = &newHeader
 		}
 
@@ -451,6 +452,7 @@ func (f *fileInstance) SetType(newType string) error {
 				return fmt.Errorf("unexpected PackedBaseSegment: %T", _base)
 			}
 			newBase := lib.BaseSegment(*rec)
+			setDescriptorWords(newType, &newBase.BlockDescriptorWord, &newBase.RecordDescriptorWord)
 			bases = append(bases, &newBase)
 		}
 		f.Bases = bases
@@ -462,6 +464,7 @@ func (f *fileInstance) SetType(newType string) error {
 				return fmt.Errorf("unexpected PackedTrailerRecord: %T", f.Trailer)
 			}
 			newTrailer := lib.TrailerRecord(*rec)
+			setDescriptorWords(newType, nil, &newTrailer.RecordDescriptorWord)
 			f.Trailer = &newTrailer
 		}
 	} else if newType == utils.PackedFileFormat {
@@ -472,6 +475,7 @@ func (f *fileInstance) SetType(newType string) error {
 				return fmt.Errorf("unexpected HeaderRecord: %T", f.Header)
 			}
 			newHeader := lib.PackedHeaderRecord(*rec)
+			setDescriptorWords(newType, &newHeader.BlockDescriptorWord, &newHeader.RecordDescriptorWord)
 			f.Header = &newHeader
 		}
 
@@ -483,6 +487,7 @@ func (f *fileInstance) SetType(newType string) error {
 				return fmt.Errorf("unexpected BaseSegment: %T", _base)
 			}
 			newBase := lib.PackedBaseSegment(*rec)
+			setDescriptorWords(newType, &newBase.BlockDescriptorWord, &newBase.RecordDescriptorWord)
 			bases = append(bases, &newBase)
 		}
 		f.Bases = bases
@@ -494,12 +499,42 @@ func (f *fileInstance) SetType(newType string) error {
 				return fmt.Errorf("unexpected TrailerRecord: %T", f.Trailer)
 			}
 			newTrailer := lib.PackedTrailerRecord(*rec)
+			setDescriptorWords(newType, nil, &newTrailer.RecordDescriptorWord)
 			f.Trailer = &newTrailer
 		}
 	}
 
 	f.format = newType
 	return nil
+}
+
+// setDescriptorWords updates the descriptor words of a record that was converted to newType. They hold
+// the length of the record, which is 60 bytes longer in the character format. The block descriptor
+// word is nil for trailer records, which don't have one.
+func setDescriptorWords(newType string, block, record *int) {
+	const difference = lib.UnpackedRecordLength - lib.PackedRecordLength
+
+	if *record == 0 {
+		return // the record hasn't been read or filled in yet
+	}
+	if newType == utils.CharacterFileFormat {
+		*record += difference
+		if block != nil && *block > 0 {
+			*block += difference
+		}
+		return
+	}
+
+	*record -= difference
+	if block == nil {
+		return
+	}
+	if *block > 0 {
+		*block -= difference
+	} else {
+		// Packed files are always variable blocked. The block includes its own four byte descriptor word.
+		*block = *record + 4
+	}
 }
 
 func (f *fileInstance) generatorTrailer() (*lib.TrailerInformation, error) {
