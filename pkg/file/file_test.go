@@ -114,6 +114,43 @@ func TestFile__PackedLineBreakBytes(t *testing.T) {
 	}
 }
 
+func TestFile__NegativeAmounts(t *testing.T) {
+	tests := []struct {
+		format, path string
+	}{
+		{utils.CharacterFileFormat, "unpacked_fixed_file.json"},
+		{utils.PackedFileFormat, "packed_file.json"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.format, func(t *testing.T) {
+			f := readJSONTestFile(t, tt.path)
+			switch base := f.GetDataRecords()[0].(type) {
+			case *lib.BaseSegment:
+				base.CurrentBalance = -19
+			case *lib.PackedBaseSegment:
+				base.CurrentBalance = -19
+			default:
+				t.Fatalf("unexpected base segment type %T", base)
+			}
+			require.NoError(t, f.Validate())
+
+			got, err := NewReader(bytes.NewReader(f.Bytes())).Read()
+			require.NoError(t, err)
+			require.Equal(t, tt.format, got.GetType())
+			require.Len(t, got.GetDataRecords(), len(f.GetDataRecords()))
+
+			switch base := got.GetDataRecords()[0].(type) {
+			case *lib.BaseSegment:
+				require.Equal(t, 0, base.CurrentBalance)
+			case *lib.PackedBaseSegment:
+				require.Equal(t, 0, base.CurrentBalance)
+			default:
+				t.Fatalf("unexpected base segment type %T", base)
+			}
+		})
+	}
+}
+
 func TestFile__ParseTruncatedPackedFile(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("..", "..", "test", "testdata", "packed_file.dat"))
 	require.NoError(t, err)
