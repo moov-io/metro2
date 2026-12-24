@@ -71,6 +71,10 @@ func (c *converter) toString(elm field, data reflect.Value) string {
 
 	sizeStr := strconv.Itoa(elm.Length)
 	if elm.Type&numeric > 0 {
+		// Negative amounts, such as credit balances, are reported as zero. The packed format does the same.
+		if data.CanInt() && data.Int() < 0 {
+			return strings.Repeat(zeroString, elm.Length)
+		}
 		return fmt.Sprintf("%0"+sizeStr+"."+sizeStr+"v", fmt.Sprintf("%v", data))
 	} else if elm.Type&timestamp > 0 {
 		if datatime, ok := data.Interface().(utils.Time); ok {
