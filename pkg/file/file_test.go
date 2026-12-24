@@ -151,6 +151,44 @@ func TestFile__NegativeAmounts(t *testing.T) {
 	}
 }
 
+func TestFile__BlankPaymentHistory(t *testing.T) {
+	// The profile is blank filled when there is no payment history to report, e.g. for collection
+	// accounts, debt buyers and repeated reports of account status 89.
+	blank := strings.Repeat(" ", 24)
+
+	for _, path := range []string{"unpacked_fixed_file.json", "unpacked_variable_file.json", "packed_file.json"} {
+		t.Run(path, func(t *testing.T) {
+			f := readJSONTestFile(t, path)
+			switch base := f.GetDataRecords()[0].(type) {
+			case *lib.BaseSegment:
+				base.PaymentHistoryProfile = blank
+			case *lib.PackedBaseSegment:
+				base.PaymentHistoryProfile = blank
+			default:
+				t.Fatalf("unexpected base segment type %T", base)
+			}
+			require.NoError(t, f.Validate())
+
+			got, err := NewReader(bytes.NewReader(f.Bytes())).Read()
+			require.NoError(t, err)
+			require.Equal(t, f.GetType(), got.GetType())
+			require.NoError(t, got.Validate())
+			require.Equal(t, f.String(false), got.String(false))
+
+			switch base := got.GetDataRecords()[0].(type) {
+			case *lib.BaseSegment:
+				require.Equal(t, blank, base.PaymentHistoryProfile)
+				require.Equal(t, "SMITH-JONES", base.Surname) // other fields are still trimmed
+			case *lib.PackedBaseSegment:
+				require.Equal(t, blank, base.PaymentHistoryProfile)
+				require.Equal(t, "SMITH-JONES", base.Surname)
+			default:
+				t.Fatalf("unexpected base segment type %T", base)
+			}
+		})
+	}
+}
+
 func TestFile__ParseTruncatedPackedFile(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("..", "..", "test", "testdata", "packed_file.dat"))
 	require.NoError(t, err)
