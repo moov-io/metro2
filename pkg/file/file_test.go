@@ -201,6 +201,44 @@ func TestFile__NewFileFromReaderWithOpenBrace(t *testing.T) {
 	})
 }
 
+func TestFile__SetTypeDescriptorWords(t *testing.T) {
+	cases := []struct {
+		file    string
+		newType string
+		words   []int // block and record descriptor words of the header, then of the base record
+	}{
+		{"packed_file.json", utils.CharacterFileFormat, []int{430, 426, 1068, 1064}},
+		{"unpacked_variable_file.json", utils.PackedFileFormat, []int{436, 366, 944, 940}},
+		{"unpacked_fixed_file.json", utils.PackedFileFormat, []int{370, 366, 944, 940}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.file, func(t *testing.T) {
+			f := readJSONTestFile(t, tc.file)
+			oldType := f.GetType()
+			require.NoError(t, f.SetType(tc.newType))
+			header, err := f.GetRecord(utils.HeaderRecordName)
+			require.NoError(t, err)
+			base := f.GetDataRecords()[0]
+			require.Equal(t, tc.words, []int{header.BlockSize(), header.Length(), base.BlockSize(), base.Length()})
+
+			for _, newLine := range []bool{false, true} {
+				got, err := NewReader(strings.NewReader(f.String(newLine))).Read()
+				require.NoError(t, err)
+				require.Equal(t, tc.newType, got.GetType())
+				require.NoError(t, got.Validate())
+				require.Equal(t, f.String(false), got.String(false))
+			}
+
+			// converting back gives a file that can be read as well
+			require.NoError(t, f.SetType(oldType))
+			got, err := NewReader(strings.NewReader(f.String(false))).Read()
+			require.NoError(t, err)
+			require.Equal(t, oldType, got.GetType())
+			require.NoError(t, got.Validate())
+		})
+	}
+}
+
 func readJSONTestFile(t *testing.T, name string) File {
 	t.Helper()
 

@@ -237,4 +237,4 @@ func main() {
 }
 ```
 
-`SetType` can recast a packed file to character format (or the reverse). It converts the record struct types but does not rewrite descriptor words, so a packed file that is recast to character still starts with `03700366HEADER` when the original block and record descriptor words were 370 and 366.
+`SetType` can recast a packed file to character format (or the reverse). It converts the record struct types and updates the descriptor words to the new record length, so a packed file with block and record descriptor words 370 and 366 starts with `04300426HEADER` as a character file. Packed files are always variable blocked, so records without a block descriptor word get one.
