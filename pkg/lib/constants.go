@@ -534,6 +534,7 @@ const (
 
 // field type options
 const (
-	zeroFill = 1 << 14
-	omitted  = 1 << 15
+	zeroFill   = 1 << 14
+	omitted    = 1 << 15
+	keepBlanks = 1 << 16 // trailing blanks are part of the value
 )
