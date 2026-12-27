@@ -1,78 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798268431990,
+  "lastUpdate": 1798354417324,
   "repoUrl": "https://github.com/moov-io/metro2",
   "entries": {
     "moov-io/metro2": [
-      {
-        "commit": {
-          "author": {
-            "name": "renovate[bot]",
-            "username": "renovate[bot]",
-            "email": "29139614+renovate[bot]@users.noreply.github.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "776c3e82d294c3d60473f9cc0207e716fe27982b",
-          "message": "chore(deps): update registry.access.redhat.com/ubi9/ubi-minimal docker tag to v9.8-1790754119 (#279)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-          "timestamp": "2026-10-01T06:17:45Z",
-          "url": "https://github.com/moov-io/metro2/commit/776c3e82d294c3d60473f9cc0207e716fe27982b"
-        },
-        "date": 1790837743429,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file",
-            "value": 134604,
-            "unit": "ns/op\t   24431 B/op\t     604 allocs/op",
-            "extra": "8941 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - ns/op",
-            "value": 134604,
-            "unit": "ns/op",
-            "extra": "8941 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - B/op",
-            "value": 24431,
-            "unit": "B/op",
-            "extra": "8941 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - allocs/op",
-            "value": 604,
-            "unit": "allocs/op",
-            "extra": "8941 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file",
-            "value": 138972,
-            "unit": "ns/op\t   29267 B/op\t     774 allocs/op",
-            "extra": "8068 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - ns/op",
-            "value": 138972,
-            "unit": "ns/op",
-            "extra": "8068 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - B/op",
-            "value": 29267,
-            "unit": "B/op",
-            "extra": "8068 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - allocs/op",
-            "value": 774,
-            "unit": "allocs/op",
-            "extra": "8068 times\n4 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -6300,6 +6230,76 @@ window.BENCHMARK_DATA = {
             "value": 755,
             "unit": "allocs/op",
             "extra": "9636 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Sina",
+            "username": "QuantIntellect",
+            "email": "sina@zharf.ai"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "147b3b267719e2247b870bb6f097378254e3e41c",
+          "message": "lib: keep a blank payment history profile when reading a file (#348)\n\nAlphanumeric fields are trimmed when a record is read, so a blank filled\nprofile became \"\" and Validate reported it as a missing required field.\n\nCo-authored-by: QuantIntellect <195442302+QuantIntellect@users.noreply.github.com>",
+          "timestamp": "2026-12-25T02:42:27Z",
+          "url": "https://github.com/moov-io/metro2/commit/147b3b267719e2247b870bb6f097378254e3e41c"
+        },
+        "date": 1798354416548,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file",
+            "value": 171478,
+            "unit": "ns/op\t22042 B/op\t588 allocs/op",
+            "extra": "6786 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - ns/op",
+            "value": 171478,
+            "unit": "ns/op",
+            "extra": "6786 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - B/op",
+            "value": 22042,
+            "unit": "B/op",
+            "extra": "6786 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - allocs/op",
+            "value": 588,
+            "unit": "allocs/op",
+            "extra": "6786 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file",
+            "value": 170385.5,
+            "unit": "ns/op\t24842 B/op\t755 allocs/op",
+            "extra": "6870 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - ns/op",
+            "value": 170385.5,
+            "unit": "ns/op",
+            "extra": "6870 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - B/op",
+            "value": 24842,
+            "unit": "B/op",
+            "extra": "6870 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - allocs/op",
+            "value": 755,
+            "unit": "allocs/op",
+            "extra": "6870 times\n2 procs"
           }
         ]
       }
