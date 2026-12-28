@@ -528,3 +528,22 @@ func (t *SegmentTest) TestBaseSegmentCorrectionIndicator(c *check.C) {
 	err = segment.ValidateCorrectionIndicator()
 	c.Assert(err, check.Not(check.IsNil))
 }
+
+func (t *SegmentTest) TestPackedBaseSegmentZeroDates(c *check.C) {
+	segment := &PackedBaseSegment{}
+	_, err := segment.Parse(t.samplePackedBaseSegment, true)
+	c.Assert(err, check.IsNil)
+	segment.DateClosed = utils.Time{}
+	segment.TimeStamp = utils.Time{}
+
+	// The sample has a block descriptor word, which moves each field by 4 bytes.
+	out := segment.Bytes()
+	c.Assert(out[158:163], check.DeepEquals, make([]byte, packedDateSize))
+	c.Assert(out[9:17], check.DeepEquals, make([]byte, packedTimestampSize))
+
+	read := &PackedBaseSegment{}
+	_, err = read.Parse(out, true)
+	c.Assert(err, check.IsNil)
+	c.Assert(read.DateClosed, check.Equals, utils.Time{})
+	c.Assert(read.TimeStamp, check.Equals, utils.Time{})
+}
