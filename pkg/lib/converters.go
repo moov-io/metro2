@@ -258,7 +258,9 @@ func packedTimeString(data reflect.Value, format string, length int, size int) s
 		if !ok {
 			return ""
 		}
-		value, _ = strconv.ParseInt(time.Time(newTime).Format(format), 10, 64)
+		if t := time.Time(newTime); !t.IsZero() {
+			value, _ = strconv.ParseInt(t.Format(format), 10, 64)
+		}
 	}
 
 	var out bytes.Buffer
