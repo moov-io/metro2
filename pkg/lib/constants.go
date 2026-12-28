@@ -517,6 +517,8 @@ const (
 	packedTimestampSize = 8
 	packedDateSize      = 5
 	int64size           = 8
+
+	consumerAccountNumberLength = 30
 )
 
 // field types

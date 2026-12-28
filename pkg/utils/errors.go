@@ -82,6 +82,11 @@ func NewErrFieldRequired(fieldName, recordName string) error {
 	return fmt.Errorf("%s in %s is a required field", toSnakeCase(fieldName), recordName)
 }
 
+// NewErrFieldLength is given when a value is longer than its field
+func NewErrFieldLength(fieldName, recordName string) error {
+	return fmt.Errorf("%s in %s is longer than its field", toSnakeCase(fieldName), recordName)
+}
+
 // NewErrPhoneNumber is given when a field is an invalid phone number
 func NewErrPhoneNumber(recordName string) error {
 	return fmt.Errorf("telephone number in %s has an invalid phone number", recordName)

@@ -831,6 +831,14 @@ func (r *BaseSegment) ValidateIdentificationNumber() error {
 	return nil
 }
 
+// ValidateConsumerAccountNumber validates that the account number fits its field. A cut number would identify another account.
+func (r *BaseSegment) ValidateConsumerAccountNumber() error {
+	if len(r.ConsumerAccountNumber) > consumerAccountNumberLength {
+		return utils.NewErrFieldLength("ConsumerAccountNumber", "base segment")
+	}
+	return nil
+}
+
 // validation of portfolio type
 func (r *BaseSegment) ValidatePortfolioType() error {
 	switch r.PortfolioType {
@@ -1136,6 +1144,9 @@ func (r *PackedBaseSegment) Validate() error {
 					return utils.NewErrFieldRequired(fieldName, "packed base segment")
 				}
 			}
+			if err := r.fitsField(spec, fields.FieldByName(fieldName), fieldName, "packed base segment"); err != nil {
+				return err
+			}
 		}
 
 		funcName := r.validateFuncName(fieldName)
@@ -1341,6 +1352,14 @@ func (r *PackedBaseSegment) ValidateCorrectionIndicator() error {
 func (r *PackedBaseSegment) ValidateIdentificationNumber() error {
 	if validFilledString(r.IdentificationNumber) {
 		return utils.NewErrInvalidValueOfField("identification number", "packed base segment")
+	}
+	return nil
+}
+
+// ValidateConsumerAccountNumber validates that the account number fits its field. A cut number would identify another account.
+func (r *PackedBaseSegment) ValidateConsumerAccountNumber() error {
+	if len(r.ConsumerAccountNumber) > consumerAccountNumberLength {
+		return utils.NewErrFieldLength("ConsumerAccountNumber", "packed base segment")
 	}
 	return nil
 }
