@@ -577,6 +577,8 @@ func (t *SegmentTest) TestBaseSegmentValueDoesNotFitField(c *check.C) {
 func (t *SegmentTest) TestPackedBaseSegmentValueDoesNotFitField(c *check.C) {
 	cases := map[string]func(s *PackedBaseSegment){
 		"current_balance":         func(s *PackedBaseSegment) { s.CurrentBalance = 1 << 40 },
+		"record_descriptor_word":  func(s *PackedBaseSegment) { s.RecordDescriptorWord = 70000 },
+		"block_descriptor_word":   func(s *PackedBaseSegment) { s.BlockDescriptorWord = -1 },
 		"consumer_account_number": func(s *PackedBaseSegment) { s.ConsumerAccountNumber = strings.Repeat("1", 31) },
 		"surname":                 func(s *PackedBaseSegment) { s.Surname = "MUÑOZ" },
 	}

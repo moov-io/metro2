@@ -59,3 +59,19 @@ func (t *SegmentTest) TestPackedHeaderRecordWithInvalidData(c *check.C) {
 	_, err := segment.Parse(append([]byte("ERROR"), t.samplePackedHeaderRecord...), false)
 	c.Assert(err, check.Not(check.IsNil))
 }
+
+func (t *SegmentTest) TestPackedHeaderRecordValueDoesNotFitField(c *check.C) {
+	cases := map[string]func(r *PackedHeaderRecord){
+		"record_descriptor_word":    func(r *PackedHeaderRecord) { r.RecordDescriptorWord = 70000 },
+		"reporter_name":             func(r *PackedHeaderRecord) { r.ReporterName = "MUÑOZ" },
+		"reporter_telephone_number": func(r *PackedHeaderRecord) { r.ReporterTelephoneNumber = 13195551234 },
+	}
+	for name, change := range cases {
+		record := &PackedHeaderRecord{}
+		_, err := record.Parse(t.samplePackedHeaderRecord, true)
+		c.Assert(err, check.IsNil)
+		c.Assert(record.Validate(), check.IsNil)
+		change(record)
+		c.Assert(record.Validate(), check.ErrorMatches, name+" in packed header record .*")
+	}
+}

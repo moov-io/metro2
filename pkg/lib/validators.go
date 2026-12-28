@@ -6,6 +6,7 @@ package lib
 
 import (
 	"fmt"
+	"math"
 	"reflect"
 	"strconv"
 	"strings"
@@ -120,6 +121,10 @@ func (v *validator) validateRecord(r interface{}, spec map[string]field, recordN
 // or moving the fields after it.
 func (v *validator) fitsField(elm field, value reflect.Value, fieldName, recordName string) error {
 	switch {
+	case elm.Type&descriptor > 0 && value.CanInt():
+		if value.Int() < 0 || value.Int() > math.MaxUint16 {
+			return utils.NewErrFieldLength(fieldName, recordName)
+		}
 	case elm.Type&numeric > 0 && value.CanInt():
 		if len(strconv.FormatInt(max(value.Int(), 0), 10)) > elm.Length {
 			return utils.NewErrFieldLength(fieldName, recordName)
