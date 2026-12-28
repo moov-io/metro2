@@ -1,78 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798354417324,
+  "lastUpdate": 1798444066639,
   "repoUrl": "https://github.com/moov-io/metro2",
   "entries": {
     "moov-io/metro2": [
-      {
-        "commit": {
-          "author": {
-            "name": "renovate[bot]",
-            "username": "renovate[bot]",
-            "email": "29139614+renovate[bot]@users.noreply.github.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "776c3e82d294c3d60473f9cc0207e716fe27982b",
-          "message": "chore(deps): update registry.access.redhat.com/ubi9/ubi-minimal docker tag to v9.8-1790754119 (#279)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-          "timestamp": "2026-10-01T06:17:45Z",
-          "url": "https://github.com/moov-io/metro2/commit/776c3e82d294c3d60473f9cc0207e716fe27982b"
-        },
-        "date": 1790923584045,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file",
-            "value": 110691,
-            "unit": "ns/op\t   24418 B/op\t     604 allocs/op",
-            "extra": "9790 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - ns/op",
-            "value": 110691,
-            "unit": "ns/op",
-            "extra": "9790 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - B/op",
-            "value": 24418,
-            "unit": "B/op",
-            "extra": "9790 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - allocs/op",
-            "value": 604,
-            "unit": "allocs/op",
-            "extra": "9790 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file",
-            "value": 116032,
-            "unit": "ns/op\t   29268 B/op\t     774 allocs/op",
-            "extra": "9758 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - ns/op",
-            "value": 116032,
-            "unit": "ns/op",
-            "extra": "9758 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - B/op",
-            "value": 29268,
-            "unit": "B/op",
-            "extra": "9758 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFile/Read_with_packed_file - allocs/op",
-            "value": 774,
-            "unit": "allocs/op",
-            "extra": "9758 times\n4 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -6300,6 +6230,76 @@ window.BENCHMARK_DATA = {
             "value": 755,
             "unit": "allocs/op",
             "extra": "6870 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "chang",
+            "username": "chang-07",
+            "email": "90279224+chang-07@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "d24e8b9b1df260529b002d6ed061dfeb623edb79",
+          "message": "lib: write unset dates in the packed format as zeros (#349)\n\nCo-authored-by: Claude Code <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T01:41:50Z",
+          "url": "https://github.com/moov-io/metro2/commit/d24e8b9b1df260529b002d6ed061dfeb623edb79"
+        },
+        "date": 1798444065532,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file",
+            "value": 97765.5,
+            "unit": "ns/op\t22026 B/op\t588 allocs/op",
+            "extra": "12279 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - ns/op",
+            "value": 97765.5,
+            "unit": "ns/op",
+            "extra": "12279 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - B/op",
+            "value": 22026,
+            "unit": "B/op",
+            "extra": "12279 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_unpacked_fixed_file - allocs/op",
+            "value": 588,
+            "unit": "allocs/op",
+            "extra": "12279 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file",
+            "value": 96297.5,
+            "unit": "ns/op\t24846 B/op\t755 allocs/op",
+            "extra": "12448 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - ns/op",
+            "value": 96297.5,
+            "unit": "ns/op",
+            "extra": "12448 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - B/op",
+            "value": 24846,
+            "unit": "B/op",
+            "extra": "12448 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFile/Read_with_packed_file - allocs/op",
+            "value": 755,
+            "unit": "allocs/op",
+            "extra": "12448 times\n2 procs"
           }
         ]
       }
