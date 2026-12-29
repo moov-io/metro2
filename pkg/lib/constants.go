@@ -517,6 +517,11 @@ const (
 	packedTimestampSize = 8
 	packedDateSize      = 5
 	int64size           = 8
+
+	consumerAccountNumberLength        = 30
+	identificationNumberLength         = 20
+	agencyAccountNumberLength          = 18
+	mortgageIdentificationNumberLength = 18
 )
 
 // field types

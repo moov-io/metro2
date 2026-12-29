@@ -300,10 +300,21 @@ func (s *K3Segment) ValidateAgencyIdentifier() error {
 
 // validation of account number
 func (s *K3Segment) ValidateAccountNumber() error {
+	if len(s.AccountNumber) > agencyAccountNumberLength {
+		return utils.NewErrFieldLength("AccountNumber", "k3 segment")
+	}
 	if s.AgencyIdentifier == AgencyIdentifierNotApplicable {
 		if !validFilledString(s.AccountNumber) {
 			return utils.NewErrInvalidValueOfField("account number", "k3 segment")
 		}
+	}
+	return nil
+}
+
+// validation of mortgage identification number
+func (s *K3Segment) ValidateMortgageIdentificationNumber() error {
+	if len(s.MortgageIdentificationNumber) > mortgageIdentificationNumberLength {
+		return utils.NewErrFieldLength("MortgageIdentificationNumber", "k3 segment")
 	}
 	return nil
 }

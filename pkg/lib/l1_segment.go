@@ -99,6 +99,9 @@ func (s *L1Segment) ValidateChangeIndicator() error {
 
 // validation of new consumer account number
 func (s *L1Segment) ValidateNewConsumerAccountNumber() error {
+	if len(s.NewConsumerAccountNumber) > consumerAccountNumberLength {
+		return utils.NewErrFieldLength("NewConsumerAccountNumber", "l1 segment")
+	}
 	if s.ChangeIndicator == ChangeIndicatorIdentificationNumber {
 		if !validFilledString(s.NewConsumerAccountNumber) {
 			return utils.NewErrInvalidValueOfField("new consumer account number", "l1 segment")
@@ -109,6 +112,9 @@ func (s *L1Segment) ValidateNewConsumerAccountNumber() error {
 
 // validation of new identification number
 func (s *L1Segment) ValidateNewIdentificationNumber() error {
+	if len(s.NewIdentificationNumber) > identificationNumberLength {
+		return utils.NewErrFieldLength("NewIdentificationNumber", "l1 segment")
+	}
 	if s.ChangeIndicator == ChangeIndicatorAccountNumber {
 		if !validFilledString(s.NewIdentificationNumber) {
 			return utils.NewErrInvalidValueOfField("new identification number", "l1 segment")

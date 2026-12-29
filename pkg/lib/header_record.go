@@ -283,6 +283,9 @@ func (r *PackedHeaderRecord) Validate() error {
 					return utils.NewErrFieldRequired(fieldName, "packed header record")
 				}
 			}
+			if err := r.fitsField(spec, fields.FieldByName(fieldName), fieldName, "packed header record"); err != nil {
+				return err
+			}
 		}
 	}
 

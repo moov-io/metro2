@@ -6,6 +6,7 @@ package lib
 
 import (
 	"fmt"
+	"math"
 	"reflect"
 	"strconv"
 	"strings"
@@ -94,6 +95,9 @@ func (v *validator) validateRecord(r interface{}, spec map[string]field, recordN
 					return utils.NewErrFieldRequired(fieldName, recordName)
 				}
 			}
+			if err := v.fitsField(elmSpec, fields.FieldByName(fieldName), fieldName, recordName); err != nil {
+				return err
+			}
 		}
 
 		funcName := v.validateFuncName(fieldName)
@@ -110,6 +114,28 @@ func (v *validator) validateRecord(r interface{}, spec map[string]field, recordN
 		}
 	}
 
+	return nil
+}
+
+// fitsField checks that a value can be written to its fixed-width field without changing the value
+// or moving the fields after it.
+func (v *validator) fitsField(elm field, value reflect.Value, fieldName, recordName string) error {
+	switch {
+	case elm.Type&descriptor > 0 && value.CanInt():
+		if value.Int() < 0 || value.Int() > math.MaxUint16 {
+			return utils.NewErrFieldLength(fieldName, recordName)
+		}
+	case elm.Type&numeric > 0 && value.CanInt():
+		if len(strconv.FormatInt(max(value.Int(), 0), 10)) > elm.Length {
+			return utils.NewErrFieldLength(fieldName, recordName)
+		}
+	case elm.Type&packedNumber > 0 && value.CanInt():
+		if elm.Length < int64size && value.Int()>>(8*elm.Length) > 0 {
+			return utils.NewErrFieldLength(fieldName, recordName)
+		}
+	case elm.Type&alphanumeric > 0 && value.Kind() == reflect.String:
+		return v.isAlphanumeric(value.String(), fieldName, recordName)
+	}
 	return nil
 }
 

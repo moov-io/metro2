@@ -7,6 +7,7 @@ package lib
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"gopkg.in/check.v1"
@@ -546,4 +547,46 @@ func (t *SegmentTest) TestPackedBaseSegmentZeroDates(c *check.C) {
 	c.Assert(err, check.IsNil)
 	c.Assert(read.DateClosed, check.Equals, utils.Time{})
 	c.Assert(read.TimeStamp, check.Equals, utils.Time{})
+}
+
+func (t *SegmentTest) TestBaseSegmentValueDoesNotFitField(c *check.C) {
+	cases := map[string]func(s *BaseSegment){
+		"current_balance":         func(s *BaseSegment) { s.CurrentBalance = 1234567890 },
+		"credit_limit":            func(s *BaseSegment) { s.CreditLimit = 1234567890 },
+		"telephone_number":        func(s *BaseSegment) { s.TelephoneNumber = 13195551234 },
+		"consumer_account_number": func(s *BaseSegment) { s.ConsumerAccountNumber = strings.Repeat("1", 31) },
+		"surname":                 func(s *BaseSegment) { s.Surname = "MUÑOZ" },
+	}
+	for name, change := range cases {
+		segment := &BaseSegment{}
+		_, err := segment.Parse(t.sampleBaseSegment, true)
+		c.Assert(err, check.IsNil)
+		change(segment)
+		c.Assert(segment.Validate(), check.ErrorMatches, name+" in base segment .*")
+	}
+
+	// the widest values that fit
+	segment := &BaseSegment{}
+	_, err := segment.Parse(t.sampleBaseSegment, true)
+	c.Assert(err, check.IsNil)
+	segment.CurrentBalance = 999999999
+	segment.ConsumerAccountNumber = strings.Repeat("1", 30)
+	c.Assert(segment.Validate(), check.IsNil)
+}
+
+func (t *SegmentTest) TestPackedBaseSegmentValueDoesNotFitField(c *check.C) {
+	cases := map[string]func(s *PackedBaseSegment){
+		"current_balance":         func(s *PackedBaseSegment) { s.CurrentBalance = 1 << 40 },
+		"record_descriptor_word":  func(s *PackedBaseSegment) { s.RecordDescriptorWord = 70000 },
+		"block_descriptor_word":   func(s *PackedBaseSegment) { s.BlockDescriptorWord = -1 },
+		"consumer_account_number": func(s *PackedBaseSegment) { s.ConsumerAccountNumber = strings.Repeat("1", 31) },
+		"surname":                 func(s *PackedBaseSegment) { s.Surname = "MUÑOZ" },
+	}
+	for name, change := range cases {
+		segment := &PackedBaseSegment{}
+		_, err := segment.Parse(t.samplePackedBaseSegment, true)
+		c.Assert(err, check.IsNil)
+		change(segment)
+		c.Assert(segment.Validate(), check.ErrorMatches, name+" in packed base segment .*")
+	}
 }

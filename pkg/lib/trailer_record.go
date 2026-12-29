@@ -322,6 +322,9 @@ func (r *PackedTrailerRecord) Validate() error {
 					return utils.NewErrFieldRequired(fieldName, "packed trailer record")
 				}
 			}
+			if err := r.fitsField(spec, fields.FieldByName(fieldName), fieldName, "packed trailer record"); err != nil {
+				return err
+			}
 		}
 	}
 
