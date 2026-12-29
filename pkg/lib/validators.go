@@ -113,6 +113,12 @@ func (v *validator) validateRecord(r interface{}, spec map[string]field, recordN
 	return nil
 }
 
+// isBusinessAccount reports whether the ECOA code identifies a business account.
+// Business accounts have no first name, social security number or date of birth.
+func isBusinessAccount(ecoaCode string) bool {
+	return strings.EqualFold(ecoaCode, ECOACodeW)
+}
+
 func validFilledString(s string) bool {
 	if strings.Count(s, zeroString) == len(s) {
 		return true

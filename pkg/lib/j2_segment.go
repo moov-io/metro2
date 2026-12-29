@@ -253,7 +253,7 @@ func (s *J2Segment) ValidateResidenceCode() error {
 func (r *J2Segment) ValidateSocialSecurityNumber() error {
 	if r.SocialSecurityNumber == 0 && r.DateBirth.IsZero() {
 		// social security number and date birth may omit for business account
-		if strings.ToUpper(r.ECOACode) == "W" {
+		if isBusinessAccount(r.ECOACode) {
 			return nil
 		}
 		return utils.NewErrInvalidValueOfField("social security number", "base segment")
@@ -265,7 +265,7 @@ func (r *J2Segment) ValidateSocialSecurityNumber() error {
 func (r *J2Segment) ValidateDateBirth() error {
 	if r.SocialSecurityNumber == 0 && r.DateBirth.IsZero() {
 		// social security number and date birth may omit for business account
-		if strings.ToUpper(r.ECOACode) == "W" {
+		if isBusinessAccount(r.ECOACode) {
 			return nil
 		}
 		return utils.NewErrInvalidValueOfField("date birth", "base segment")
