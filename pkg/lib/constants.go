@@ -259,6 +259,9 @@ const (
 	SpecializedBalloonPayment = 1
 	// Specialized Payment Indicator Deferred Payment
 	SpecializedDeferredPayment = 2
+	// ECOA Code W
+	// Business/Commercial — the company reported in the name fields is contractually liable for the account
+	ECOACodeW = "W"
 	// ECOA Code Z
 	ECOACodeZ = "Z"
 	// Account Type 00

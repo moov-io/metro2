@@ -359,7 +359,9 @@ type BaseSegment struct {
 	// If reporting multiple first names, hyphenate the first names.
 	//
 	// Note: If a consumer uses only initials for first and middle names (e.g., A.J.), the first name initial should be reported in the First Name field (e.g., A)            and the middle initial should be reported in the            Middle Name field (e.g., J).
-	FirstName string `json:"firstName" validate:"required"`
+	//
+	// Leave blank for business accounts (ECOA Code W), where the business name is reported in the Surname field.
+	FirstName string `json:"firstName"`
 
 	// Report the middle name or middle initial of the primary consumer, if available.
 	//
@@ -918,11 +920,20 @@ func (r *BaseSegment) ValidateTelephoneNumber() error {
 	return nil
 }
 
+// validation of first name
+func (r *BaseSegment) ValidateFirstName() error {
+	// first name may omit for business account
+	if r.FirstName == "" && !isBusinessAccount(r.ECOACode) {
+		return utils.NewErrFieldRequired("FirstName", "base segment")
+	}
+	return nil
+}
+
 // validation of social security number
 func (r *BaseSegment) ValidateSocialSecurityNumber() error {
 	if r.SocialSecurityNumber == 0 && r.DateBirth.IsZero() {
 		// social security number and date birth may omit for business account
-		if r.ECOACode == "2" || r.ECOACode == "5" {
+		if isBusinessAccount(r.ECOACode) || r.ECOACode == "2" || r.ECOACode == "5" {
 			return nil
 		}
 		return utils.NewErrInvalidValueOfField("social security number", "base segment")
@@ -934,7 +945,7 @@ func (r *BaseSegment) ValidateSocialSecurityNumber() error {
 func (r *BaseSegment) ValidateDateBirth() error {
 	if r.SocialSecurityNumber == 0 && r.DateBirth.IsZero() {
 		// social security number and date birth may omit for business account
-		if r.ECOACode == "2" || r.ECOACode == "5" {
+		if isBusinessAccount(r.ECOACode) || r.ECOACode == "2" || r.ECOACode == "5" {
 			return nil
 		}
 		return utils.NewErrInvalidValueOfField("date birth", "base segment")
@@ -1432,11 +1443,20 @@ func (r *PackedBaseSegment) ValidateTelephoneNumber() error {
 	return nil
 }
 
+// validation of first name
+func (r *PackedBaseSegment) ValidateFirstName() error {
+	// first name may omit for business account
+	if r.FirstName == "" && !isBusinessAccount(r.ECOACode) {
+		return utils.NewErrFieldRequired("FirstName", "packed base segment")
+	}
+	return nil
+}
+
 // validation of social security number
 func (r *PackedBaseSegment) ValidateSocialSecurityNumber() error {
 	if r.SocialSecurityNumber == 0 && r.DateBirth.IsZero() {
 		// social security number and date birth may omit for business account
-		if r.ECOACode == "2" || r.ECOACode == "5" {
+		if isBusinessAccount(r.ECOACode) || r.ECOACode == "2" || r.ECOACode == "5" {
 			return nil
 		}
 		return utils.NewErrInvalidValueOfField("social security number", "base segment")
@@ -1448,7 +1468,7 @@ func (r *PackedBaseSegment) ValidateSocialSecurityNumber() error {
 func (r *PackedBaseSegment) ValidateDateBirth() error {
 	if r.SocialSecurityNumber == 0 && r.DateBirth.IsZero() {
 		// social security number and date birth may omit for business account
-		if r.ECOACode == "2" || r.ECOACode == "5" {
+		if isBusinessAccount(r.ECOACode) || r.ECOACode == "2" || r.ECOACode == "5" {
 			return nil
 		}
 		return utils.NewErrInvalidValueOfField("date birth", "base segment")
