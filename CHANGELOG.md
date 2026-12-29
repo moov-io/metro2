@@ -1,6 +1,19 @@
-## Future Releases
+## v0.10.11 (Released 2026-12-29)
 
-Please refer to the [Github Releases](https://github.com/moov-io/metro2/releases) page for future updates.
+BUG FIXES
+
+- Update the descriptor words when SetType changes the file type ([#346](https://github.com/moov-io/metro2/pull/346)).
+- Write negative amounts as zero in the character format ([#347](https://github.com/moov-io/metro2/pull/347)).
+- Keep a blank payment history profile when reading a file ([#348](https://github.com/moov-io/metro2/pull/348)).
+- Write unset dates in the packed format as zeros ([#349](https://github.com/moov-io/metro2/pull/349)).
+
+BUILD
+
+- Update github.com/moov-io/base to v0.69.4 ([#353](https://github.com/moov-io/metro2/pull/353)).
+
+## Earlier releases
+
+Releases after v0.9.3 and before v0.10.11 are listed on the [GitHub Releases](https://github.com/moov-io/metro2/releases) page.
 
 ## v0.9.3 (Released 2026-08-17)
 
