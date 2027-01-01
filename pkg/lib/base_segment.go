@@ -1407,7 +1407,7 @@ func (r *PackedBaseSegment) ValidatePaymentHistoryProfile() error {
 			PaymentHistoryPast120, PaymentHistoryPast150, PaymentHistoryPast180, PaymentHistoryNoPayment,
 			PaymentHistoryNoPaymentMonth, PaymentHistoryZero, PaymentHistoryCollection,
 			PaymentHistoryForeclosureCompleted, PaymentHistoryVoluntarySurrender, PaymentHistoryRepossession,
-			PaymentHistoryChargeOff, PaymentHistoryNoHistory:
+			PaymentHistoryChargeOff, PaymentHistoryTooNew, PaymentHistoryNoHistory:
 			continue
 		}
 		return utils.NewErrInvalidValueOfField("payment history profile", "packed base segment")
