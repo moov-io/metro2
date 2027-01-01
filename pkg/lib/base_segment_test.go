@@ -7,6 +7,7 @@ package lib
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"gopkg.in/check.v1"
@@ -234,6 +235,31 @@ func (t *SegmentTest) TestPackedBaseSegmentWithInvalidPaymentHistoryProfile(c *c
 	err = segment.Validate()
 	c.Assert(err, check.Not(check.IsNil))
 	c.Assert(err.Error(), check.DeepEquals, "payment history profile in packed base segment has an invalid value")
+}
+
+func (t *SegmentTest) TestBaseSegmentsPaymentHistoryProfileCodes(c *check.C) {
+	segment := &BaseSegment{}
+	_, err := segment.Parse(t.sampleBaseSegment, true)
+	c.Assert(err, check.IsNil)
+	packed := &PackedBaseSegment{}
+	_, err = packed.Parse(t.samplePackedBaseSegment, true)
+	c.Assert(err, check.IsNil)
+
+	for _, code := range "0123456BDEGHJKLZ " {
+		profile := strings.Repeat(string(code), 24)
+		segment.PaymentHistoryProfile = profile
+		c.Check(segment.Validate(), check.IsNil, check.Commentf("base segment, code %q", code))
+		packed.PaymentHistoryProfile = profile
+		c.Check(packed.Validate(), check.IsNil, check.Commentf("packed base segment, code %q", code))
+	}
+
+	for _, code := range "789ACFIMz" {
+		profile := strings.Repeat(string(code), 24)
+		segment.PaymentHistoryProfile = profile
+		c.Check(segment.Validate(), check.ErrorMatches, "payment history profile in base segment has an invalid value", check.Commentf("code %q", code))
+		packed.PaymentHistoryProfile = profile
+		c.Check(packed.Validate(), check.ErrorMatches, "payment history profile in packed base segment has an invalid value", check.Commentf("code %q", code))
+	}
 }
 
 func (t *SegmentTest) TestPackedBaseSegmentWithInvalidInterestTypeIndicator(c *check.C) {
